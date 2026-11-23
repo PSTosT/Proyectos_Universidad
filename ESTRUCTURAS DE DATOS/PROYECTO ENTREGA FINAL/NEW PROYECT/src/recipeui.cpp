@@ -35,8 +35,13 @@ void RecipeUI::manageRecipes(){
         cout << "9. Leer recetas del disco" << endl;
         cout << "10. Salir" << endl;
 
-        cin >> opc;
-        cin.ignore();
+        if(!(cin >> opc)){
+            cin.clear();
+            cin.ignore(10000, '\n');
+            opc = 0;
+        } else {
+            cin.ignore();
+        }
 
         switch(opc){
             case 1:{
@@ -65,7 +70,7 @@ void RecipeUI::manageRecipes(){
             break;
 
             case 6:{
-                //sortRecipe();
+                sortRecipe();
             }
             break;
 
@@ -75,12 +80,12 @@ void RecipeUI::manageRecipes(){
             break;
 
             case 8:{
-                //writeToDisk();
+                writeToDisk();
             }
             break;
 
             case 9:{
-                //readFromDisk();
+                readFromDisk();
             }
             break;
 
@@ -90,7 +95,8 @@ void RecipeUI::manageRecipes(){
             break;
 
             default:{
-
+                cout << "Selecciona una opcion correcta..." << endl;
+                enterToContinue();
             }
             break;
         }
@@ -101,7 +107,6 @@ void RecipeUI::manageRecipes(){
 
 void RecipeUI::enterToContinue(){
     std::cout << "\nPresiona Enter para continuar...";
-    std::cin.ignore();
     std::cin.get();
 }
 
@@ -112,7 +117,7 @@ void RecipeUI::clearScreen(){
 void RecipeUI::addRecipe(){
     string myStr;
     Recipe myRecipe;
-    float myReal;
+    int myReal;
     int sel;
     char choice;
 
@@ -134,7 +139,11 @@ void RecipeUI::addRecipe(){
     myRecipe.setAuthor(tempName);
 
     cout << "Escribe el tiempo de preparacion (Minutos) de la receta" << endl;
-    cin >> myReal;
+    while(!(cin >> myReal)){
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Ingresa un numero valido para los minutos: ";
+    }
     cin.ignore();
     myRecipe.setPrepTime(myReal);
 
@@ -149,8 +158,13 @@ void RecipeUI::addRecipe(){
             cout << "3. Cena" << endl;
             cout << "4. Navideno" << endl << ">> ";
 
-            cin >> sel;
-            cin.ignore();
+            if(!(cin >> sel)){
+                cin.clear();
+                cin.ignore(10000, '\n');
+                sel = 0;
+            } else {
+                cin.ignore();
+            }
 
             switch (sel)
             {
@@ -187,13 +201,13 @@ void RecipeUI::addRecipe(){
 
     this->recipeListRef.insData(this->recipeListRef.getLastPos(), myRecipe);
     cout << "Receta agregada..." << endl;
+    enterToContinue();
 }
 
 void RecipeUI::showRecipe(){
     char opc;
     string category = "";
     int sel;
-    Recipe myRecipe;
     bool myBool = false;
     bool entradas = false;
 
@@ -211,8 +225,13 @@ void RecipeUI::showRecipe(){
         cout << "3. Cena" << endl;
         cout << "4. Navideno" << endl;
         cout << ">>";
-        cin >> sel;
-        cin.ignore();
+        if(!(cin >> sel)){
+            cin.clear();
+            cin.ignore(10000, '\n');
+            sel = 0;
+        } else {
+            cin.ignore();
+        }
         cout << endl;
 
         switch (sel)
@@ -234,8 +253,6 @@ void RecipeUI::showRecipe(){
             cout << "Selecciona una opcion correcta" << endl;
             break;
         }
-
-        myRecipe.setCategory(category);
         }while(sel < 1 or sel > 4);
 
     }
@@ -250,25 +267,35 @@ void RecipeUI::showRecipe(){
         clearScreen();
 
         cout << "Lista de Recetas:" << endl;
-        
-        
+        const int tableWidth = wRecipeName + wAuthorName + wPrepTime + wCategory + 13;
+        const string separator = " " + string(tableWidth, '-');
+        int count = 0;
+
         for(DList<Recipe>::Position pos = this->recipeListRef.getFirstPos(); pos != nullptr; pos = this->recipeListRef.getNextPos(pos)) {
             
             Recipe& tempRecipe = this->recipeListRef.retrieve(pos);
             if(category == "" or tempRecipe.getCategory() == category){
-
-                cout << " | " << left << setw(wRecipeName) << "NOMBRE DE LA RECETA";
-                cout << " | " << left << setw(wAuthorName) << "AUTOR";
-                cout << " | " << left << setw(wPrepTime) << "MINUTOS DE PREPARACION";
-                cout << " | " << left << setw(wCategory) << "CATEGORIA" << " | " << endl;
-                
+                if(myBool){
+                    cout << "\n==================== Receta #" << ++count << " ====================" << endl;
+                }
+                if(myBool or !entradas){
+                    cout << separator << endl;
+                    cout << " | " << left << setw(wRecipeName) << "NOMBRE DE LA RECETA";
+                    cout << " | " << left << setw(wAuthorName) << "AUTOR";
+                    cout << " | " << left << setw(wPrepTime) << "MINUTOS DE PREPARACION";
+                    cout << " | " << left << setw(wCategory) << "CATEGORIA" << " | " << endl;
+                    cout << separator << endl;
+                }
                 cout << tempRecipe.toString(myBool) << endl;
                 entradas = true;
-                }
             }
+        }
+        if(entradas and !myBool){
+            cout << separator << endl;
+        }
         if(entradas == false){
                 cout << "Sin elementos" << endl;
-            }
+        }
     enterToContinue();
     
 }
@@ -277,18 +304,21 @@ void RecipeUI::findRecipe(){
     int opc;
     string myStr;
 
-    clearScreen();
-    cout << "Buscar una receta..." << endl;
-    enterToContinue();
     do{
         clearScreen();
+        cout << "Buscar una receta..." << endl;
         cout << "Selecciona el criterio de busqueda" << endl;
         cout << "1. Nombre del platillo" << endl;
         cout << "2. Nombre del autor" << endl;
         cout << ">> ";
 
-        cin >> opc;
-        cin.ignore();
+        if(!(cin >> opc)){
+            cin.clear();
+            cin.ignore(10000, '\n');
+            opc = 0;
+        } else {
+            cin.ignore();
+        }
 
         switch (opc)
         {
@@ -300,17 +330,13 @@ void RecipeUI::findRecipe(){
             Recipe tempRecipe;
             tempRecipe.setName(myStr);
 
-            /*if(this->recipeListRef.isSorted(Recipe::compareByName)){
-            pos = this->recipeListRef.findDataB(tempRecipe, Recipe::compareByName);
-            } else */{
-                pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByName);
-            }
+            pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByName);
 
             if(pos == nullptr){
                 cout << "La receta no fue encontrada..." << endl;
                 } else{
                 cout << "La receta fue encontrada" << endl;
-                cout << this->recipeListRef.retrieve(pos).toString() << endl;
+                cout << this->recipeListRef.retrieve(pos).toString(true) << endl;
                 }
         
         }
@@ -330,24 +356,21 @@ void RecipeUI::findRecipe(){
             tempName.setLast(myStr);
             tempRecipe.setAuthor(tempName);
 
-            /*if(this->recipeListRef.isSorted(Recipe::compareByName)){
-                pos = this->recipeListRef.findDataB(tempRecipe, Recipe::compareByAuthor);
-            } else */{
-                pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByAuthor);
-            }
+            pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByAuthor);
 
 
             if(pos == nullptr){
                 cout << "La receta no fue encontrada..." << endl;
                 } else{
                 cout << "La primer receta es la siguiente:" << endl;
-                cout << this->recipeListRef.retrieve(pos).toString() << endl;
+                cout << this->recipeListRef.retrieve(pos).toString(true) << endl;
                 }
         }
         break;
         
         default:
         cout << "Selecciona una opcion correcta" << endl;
+        enterToContinue();
         break;
         }
     }while(opc < 1 or opc > 2);
@@ -367,11 +390,7 @@ void RecipeUI::deleteRecipe(){
     Recipe tempRecipe;
     tempRecipe.setName(myStr);
 
-    /*if(this->recipeListRef.isSorted(Recipe::compareByName)){
-        pos = this->recipeListRef.findDataB(tempRecipe, Recipe::compareByName);
-    } else */{
-        pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByName);
-    }
+    pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByName);
 
     if(pos == nullptr){
         cout << "Receta no encontrada..." << endl;
@@ -436,11 +455,7 @@ void RecipeUI::modifyRecipe(){
     Recipe tempRecipe;
     tempRecipe.setName(myStr);
     
-    /* if(this->recipeListRef.isSorted(Recipe::compareByName)){
-        pos = this->recipeListRef.findDataB(tempRecipe, Recipe::compareByName); 
-    } else */{
-        pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByName);
-    }
+    pos = this->recipeListRef.findDataL(tempRecipe, Recipe::compareByName);
 
     if(pos == nullptr){
         cout << "Receta no encontrada..." << endl;
@@ -452,8 +467,13 @@ void RecipeUI::modifyRecipe(){
             cout << "1. Cambiar procedimiento" << endl;
             cout << "2. Cambiar tiempo de preparacion" << endl;
             cout << "3. Modificar ingredientes" << endl;
-            cin >> opc;
-            cin.ignore();
+            if(!(cin >> opc)){
+                cin.clear();
+                cin.ignore(10000, '\n');
+                opc = 0;
+            } else {
+                cin.ignore();
+            }
 
             switch (opc)
             {
@@ -466,7 +486,11 @@ void RecipeUI::modifyRecipe(){
                 }
             case 2:{
                 cout << "Escribe el nuevo tiempo de preparacion (minutos)" << endl;
-                cin >> tempTime;
+                while(!(cin >> tempTime)){
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                    cout << "Ingresa un numero valido para los minutos: ";
+                }
                 cin.ignore();
                 this->recipeListRef.retrieve(pos).setPrepTime(tempTime);
                 cout << "Tiempo de preparacion actualizado..." << endl;
@@ -474,7 +498,6 @@ void RecipeUI::modifyRecipe(){
                 }
             case 3: {
                 cout << "Modificar ingredientes..." << endl;
-                enterToContinue();
                 IngredientUI myIngredientUI(this->recipeListRef.retrieve(pos).getIngredientList());
                 myIngredientUI.manageIngredient();
                 break;
@@ -487,7 +510,7 @@ void RecipeUI::modifyRecipe(){
     }
     enterToContinue();
 }
-/*
+
 void RecipeUI::sortRecipe(){
     clearScreen();
 
@@ -499,8 +522,13 @@ void RecipeUI::sortRecipe(){
     cout << "1. Ordenar por nombre de la receta" << endl;
     cout << "2. Ordenar por tiempo de preparacion" << endl;
     do{
-        cin >> opc;
-        cin.ignore();
+        if(!(cin >> opc)){
+            cin.clear();
+            cin.ignore(10000, '\n');
+            opc = 0;
+        } else {
+            cin.ignore();
+        }
 
         switch(opc){
 
@@ -577,5 +605,3 @@ void RecipeUI::readFromDisk(){
 
     enterToContinue();
 }
-
-*/

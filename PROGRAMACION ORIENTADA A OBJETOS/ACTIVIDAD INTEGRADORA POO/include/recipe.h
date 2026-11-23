@@ -5,9 +5,9 @@
 #include <vector>
 #include <sstream>
 #include <iomanip>
-#include "ingredient.hpp"
-#include "name.hpp"
-#include "chef.hpp"
+#include "ingredient.h"
+#include "name.h"
+#include "chef.h"
 
 // Anchos para formateo del texto
 inline const int wRecipeName = 30;

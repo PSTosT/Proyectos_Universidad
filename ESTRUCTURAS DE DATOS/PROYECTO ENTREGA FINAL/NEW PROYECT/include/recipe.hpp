@@ -25,6 +25,8 @@ class Recipe {
         std::string category;
         SList<Ingredient> ingredientList;
 
+        std::string fitText(const std::string&, const int&) const;
+
     public:
         
         //Constructorres y destructor 

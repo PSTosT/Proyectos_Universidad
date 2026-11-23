@@ -1,4 +1,4 @@
-#include "ingredient.hpp"
+#include "ingredient.h"
 using namespace std;
 
 // Constructores

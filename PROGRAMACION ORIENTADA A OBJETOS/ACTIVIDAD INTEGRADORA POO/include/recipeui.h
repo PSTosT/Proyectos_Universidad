@@ -10,11 +10,11 @@
 #include <sstream>
 #include <algorithm>
 
-#include "recipe.hpp"
-#include "ingredient.hpp"
-#include "ingredientui.hpp"
-#include "name.hpp"
-#include "chef.hpp"
+#include "recipe.h"
+#include "ingredient.h"
+#include "ingredientui.h"
+#include "name.h"
+#include "chef.h"
 
 class RecipeUI : public wxFrame {
 private:

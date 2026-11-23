@@ -19,8 +19,13 @@ void IngredientUI::manageIngredient(){
         cout << "6. Salir..." << endl;
 
         cout << ">> ";
-        cin >> opc;
-        cin.ignore();
+        if(!(cin >> opc)){
+            cin.clear();
+            cin.ignore(10000, '\n');
+            opc = 0;
+        } else {
+            cin.ignore();
+        }
 
         switch (opc)
         {
@@ -51,6 +56,7 @@ void IngredientUI::manageIngredient(){
         }
         default:
             cout << "Selecciona una de las opciones indicadas..." << endl;
+            enterToContinue();
             break;
         }
 
@@ -60,7 +66,6 @@ void IngredientUI::manageIngredient(){
 
 void IngredientUI::enterToContinue(){
     std::cout << "\nPresiona Enter para continuar...";
-    std::cin.ignore();
     std::cin.get();
 }
 
@@ -89,7 +94,11 @@ void IngredientUI::addIngredient(){
 
     cout << "Escribe la cantidad de este ingrediente " << endl;
     cout << ">> ";
-    cin >> myReal;
+    while(!(cin >> myReal)){
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Ingresa un numero valido para la cantidad: ";
+    }
     cin.ignore();
     cout << endl;
     tempIng.setQuantity(myReal);
@@ -119,6 +128,7 @@ void IngredientUI::deleteIngredient(){
     SList<Ingredient>:: Position pos = (this->ingredientSListRef.findDataL(tempIng, Ingredient::compareByName));
         if(pos == nullptr){
             cout << "No fue posible encontrar el ingrediente..." << endl;
+            enterToContinue();
         } else {
             cout << "El ingrediente fue encontrado: " << pos->getData() << endl;
             
@@ -132,19 +142,20 @@ void IngredientUI::deleteIngredient(){
                     if(this->ingredientSListRef.delData(pos)){
                         cout << "Ingrediente eliminado con exito! " << endl;
                     } else {
-                        cout << "No fue posible guardar el ingrediente..." << endl;
+                        cout << "No fue posible eliminar el ingrediente..." << endl;
                     }
-                enterToContinue();
-                break;
-
+                    break;
+                } else if(myChar != 'N'){
+                    cout << "Selecciona una opcion valida (S/N)..." << endl;
                 }
             }while(myChar != 'N');
+            enterToContinue();
         }
 }
 
 void IngredientUI::modifyQuantity(){
     
-    Ingredient tempIng, tempIngQuantity;
+    Ingredient tempIng;
     string myStr;
     char myChar;
     float myReal;
@@ -160,7 +171,7 @@ void IngredientUI::modifyQuantity(){
             cout << "No fue posible encontrar el ingrediente..." << endl;
             enterToContinue();
         } else {
-            cout << "El ingrediente fue encontrado" << pos->getData() << endl;
+            cout << "El ingrediente fue encontrado:\n" << pos->getData() << endl;
             
             do{
                 cout << "Deseas cambiar su cantidad? (S/N) >> " << endl;
@@ -171,14 +182,19 @@ void IngredientUI::modifyQuantity(){
                 if(myChar == 'S'){
 
                     cout << "Escribe la cantidad nueva >> ";
-                    cin >> myReal;
+                    while(!(cin >> myReal)){
+                        cin.clear();
+                        cin.ignore(10000, '\n');
+                        cout << "Ingresa un numero valido para la cantidad: ";
+                    }
                     cin.ignore();
                     
                     this->ingredientSListRef.retrieve(pos).setQuantity(myReal);
                 
                     cout << "Cantidad modificada con exito! " << endl;
-                break;
-                
+                    break;
+                } else if(myChar != 'N'){
+                    cout << "Selecciona una opcion valida (S/N)..." << endl;
                 }
             }while(myChar != 'N');
             enterToContinue();
@@ -208,8 +224,19 @@ void IngredientUI::deleteAllIngredients(){
 
 void IngredientUI::showIngredients(){
     clearScreen();
-    cout << "lista de ingredientes" << endl;
-    cout << this->ingredientSListRef.toString();
+    cout << "Lista de ingredientes:" << endl;
+    if(this->ingredientSListRef.isEmpty()){
+        cout << "Sin ingredientes..." << endl;
+    } else {
+        const string separator = " " + string(wIngredientName + wQuantity + wUnit + 10, '-');
+        cout << separator << endl;
+        cout << " | " << left << setw(wIngredientName) << "INGREDIENTE";
+        cout << " | " << left << setw(wQuantity) << "CANTIDAD";
+        cout << " | " << left << setw(wUnit) << "UNIDAD" << " | " << endl;
+        cout << separator << endl;
+        cout << this->ingredientSListRef.toString();
+        cout << separator << endl;
+    }
     enterToContinue();
 }
 

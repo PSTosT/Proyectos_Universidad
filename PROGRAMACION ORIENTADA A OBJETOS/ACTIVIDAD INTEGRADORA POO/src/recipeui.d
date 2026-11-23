@@ -1,6 +1,6 @@
 src/recipeui.o: \
   /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json \
-  src/recipeui.cpp include/recipeui.hpp \
+  src/recipeui.cpp include/recipeui.h \
   /opt/homebrew/include/wx-3.3/wx/wx.h \
   /opt/homebrew/include/wx-3.3/wx/defs.h \
   /opt/homebrew/include/wx-3.3/wx/platform.h \
@@ -238,6 +238,6 @@ src/recipeui.o: \
   /opt/homebrew/include/wx-3.3/wx/generic/listctrl.h \
   /opt/homebrew/include/wx-3.3/wx/notebook.h \
   /opt/homebrew/include/wx-3.3/wx/bookctrl.h \
-  /opt/homebrew/include/wx-3.3/wx/osx/notebook.h include/recipe.hpp \
-  include/ingredient.hpp include/name.hpp include/chef.hpp \
-  include/ingredientui.hpp
+  /opt/homebrew/include/wx-3.3/wx/osx/notebook.h include/recipe.h \
+  include/ingredient.h include/name.h include/chef.h include/persona.h \
+  include/imostrable.h include/ingredientui.h

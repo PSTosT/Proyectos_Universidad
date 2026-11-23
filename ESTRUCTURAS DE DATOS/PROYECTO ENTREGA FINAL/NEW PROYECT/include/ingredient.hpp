@@ -15,6 +15,8 @@ class Ingredient{
         std::string name;
         float quantity;
         std::string unit;
+
+        std::string fitText(const std::string&, const int&) const;
     public:
         //Constructores...
         Ingredient();

@@ -1,7 +1,7 @@
 #include <wx/wx.h>
 #include <vector>
-#include "recipe.hpp"
-#include "recipeui.hpp"
+#include "recipe.h"
+#include "recipeui.h"
 
 using namespace std;
 

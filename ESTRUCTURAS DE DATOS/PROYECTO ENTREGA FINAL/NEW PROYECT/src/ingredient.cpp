@@ -3,7 +3,7 @@ using namespace std;
 
 
 //Constructores
-Ingredient::Ingredient(){ }
+Ingredient::Ingredient() : quantity(0.0f) { }
 
 Ingredient::Ingredient(const Ingredient& other){
     this->name = other.name;
@@ -36,13 +36,24 @@ void Ingredient::setUnit(const string& u){
     this->unit = u;
 }
 
+string Ingredient::fitText(const string& text, const int& width) const {
+    int length = text.length();
+
+    if (length <= width) {
+        return text;
+    }
+    if (width <= 3) {
+        return text.substr(0, width);
+    }
+    return text.substr(0, width - 3) + "...";
+}
+
 string Ingredient::toString() const{
     stringstream ss;
 
-    ss << " | " << left << setw(wIngredientName) << this->name << " | " << 
-    left << setw(wQuantity) << to_string(this->quantity) << " | "
-    << left << setw(wUnit) << this->unit << " | " 
-    << endl; 
+    ss << " | " << left << setw(wIngredientName) << this->fitText(this->name, wIngredientName) << " | "
+       << left << setw(wQuantity) << fixed << setprecision(2) << this->quantity << " | "
+       << left << setw(wUnit) << this->fitText(this->unit, wUnit) << " | ";
 
     return ss.str();
 }

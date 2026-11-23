@@ -98,6 +98,9 @@ public:
     void sortDataQuick();
     void sortDataQuick(const std::function<int(const T&, const T&)>& cmp);
 
+    bool isSorted() const;
+    bool isSorted(const std::function<int(const T&, const T&)>& cmp) const;
+
     template <class X>
     friend std::istream& operator>>(std::istream&, DList<X>&);
 
@@ -349,12 +352,18 @@ void DList<T>::swap(const Position& a, const Position& b){
 
 template <class T>
 void DList<T>::sortDataQuick(){
-    this->sortDataQuick(this->header->getNext(),this->header->gertPrev());
+    if (this->isEmpty()) {
+        return;
+    }
+    this->sortDataQuick(this->header->getNext(), this->header->getPrev());
 }
 
 template <class T>
 void DList<T>::sortDataQuick(const std::function<int(const T&, const T&)>& cmp){
-    this->sortDataQuick(this->header->getNext(),this->header->gertPrev(), cmp);
+    if (this->isEmpty()) {
+        return;
+    }
+    this->sortDataQuick(this->header->getNext(), this->header->getPrev(), cmp);
 }
 
 template <class T>
@@ -367,19 +376,15 @@ void DList<T>::sortDataQuick(const Position& leftEdge, const Position& rightEdge
         if(leftEdge->getData() > rightEdge->getData()){
             this->swap(leftEdge, rightEdge);
         }
-
-    return;
+        return;
     }
 
     T* pivot(rightEdge->getDataPtr());
     Position i(leftEdge), j(rightEdge);
 
-    //p
-
-
     while(i != j) {
         while(i != j and i->getData() <= *pivot){
-            i = i->getNext()
+            i = i->getNext();
         }
         
         while(i != j and j->getData() >= *pivot){
@@ -392,50 +397,40 @@ void DList<T>::sortDataQuick(const Position& leftEdge, const Position& rightEdge
     }
 
     if(i != rightEdge){
-        this->swapData(i, rightEdge);
+        this->swap(i, rightEdge);
     }
 
-    if(i != leftEdge()){
+    if(i != leftEdge){
         this->sortDataQuick(leftEdge, i->getPrev());
     }
 
-    if(i != rightEdge()){
-         this->sortDataQuick(i -> getNext(), rightEdge);
+    if(i != rightEdge){
+        this->sortDataQuick(i->getNext(), rightEdge);
     }
-    
-}
-
-template <class T>
-void DList<T>::sortDataQuick(const std::function<int(const T&, const T&)>& cmp){
-    this->sortDataQuick(0, this->last, cmp);
 }
 
 template <class T>
 void DList<T>::sortDataQuick(const Position& leftEdge, const Position& rightEdge, const std::function<int(const T&, const T&)>& cmp){
-      if(leftEdge == rightEdge){ //Criterio de paro
+    if(leftEdge == rightEdge){ //Criterio de paro
         return;
     }
 
     if(leftEdge->getNext() == rightEdge){ //Solo dos elementos // Criterio de paro
-        if(cpm(leftEdge->getData(), rightEdge->getData()) > 0){
+        if(cmp(leftEdge->getData(), rightEdge->getData()) > 0){
             this->swap(leftEdge, rightEdge);
         }
-
-    return;
+        return;
     }
 
     T* pivot(rightEdge->getDataPtr());
     Position i(leftEdge), j(rightEdge);
 
-    //p
-
-
     while(i != j) {
-        while(i != j and i->getData() <= *pivot){
-            i = i->getNext()
+        while(i != j and cmp(i->getData(), *pivot) <= 0){
+            i = i->getNext();
         }
         
-        while(i != j and j->getData() >= *pivot){
+        while(i != j and cmp(j->getData(), *pivot) >= 0){
             j = j->getPrev();
         }
 
@@ -445,32 +440,49 @@ void DList<T>::sortDataQuick(const Position& leftEdge, const Position& rightEdge
     }
 
     if(i != rightEdge){
-        this->swapData(i, rightEdge);
+        this->swap(i, rightEdge);
     }
 
-    if(i != leftEdge()){
+    if(i != leftEdge){
         this->sortDataQuick(leftEdge, i->getPrev(), cmp);
     }
 
-    if(i != rightEdge()){
-         this->sortDataQuick(i -> getNext(), rightEdge, cmp);
+    if(i != rightEdge){
+        this->sortDataQuick(i->getNext(), rightEdge, cmp);
     }
-    
 }
 
-//IsSorted
-/*
-template <class T, int ARRAYSIZE>
-bool List<T, ARRAYSIZE>::isSorted() const {
-    if (this->last < 1) return true;
-    for (int i = 0; i < this->last; i++) {
-        if (this->data[i] > this->data[i + 1]) {
+template <class T>
+bool DList<T>::isSorted() const {
+    if (this->isEmpty() || this->header->getNext()->getNext() == this->header) {
+        return true;
+    }
+
+    Position aux(this->header->getNext());
+    while (aux->getNext() != this->header) {
+        if (aux->getData() > aux->getNext()->getData()) {
             return false;
         }
+        aux = aux->getNext();
     }
     return true;
 }
-    */
+
+template <class T>
+bool DList<T>::isSorted(const std::function<int(const T&, const T&)>& cmp) const {
+    if (this->isEmpty() || this->header->getNext()->getNext() == this->header) {
+        return true;
+    }
+
+    Position aux(this->header->getNext());
+    while (aux->getNext() != this->header) {
+        if (cmp(aux->getData(), aux->getNext()->getData()) > 0) {
+            return false;
+        }
+        aux = aux->getNext();
+    }
+    return true;
+}
 
 template<class X>
 std::ostream& operator<<(std::ostream& os, const DList<X>& l) {
@@ -511,17 +523,14 @@ void DList<T>::deserialize(const std::string& str, const char& delim){
     T myObj;
 
     this->delAll();
-    Position lastInserted(nullptr);
 
-    while(!mySStream.eof()) {
-        getline(mySStream, myStr, delim);
-        
+    while(std::getline(mySStream, myStr, delim)) {
         if(myStr.empty()){
             continue;
-            }
+        }
         myObj.deserialize(myStr);
 
-        lastInserted = this->insNode(lastInserted, myObj);
+        this->insData(this->getLastPos(), myObj);
     }
 }
 

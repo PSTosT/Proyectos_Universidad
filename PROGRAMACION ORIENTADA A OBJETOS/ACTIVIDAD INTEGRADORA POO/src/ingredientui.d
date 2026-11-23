@@ -1,6 +1,6 @@
 src/ingredientui.o: \
   /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json \
-  src/ingredientui.cpp include/ingredientui.hpp \
+  src/ingredientui.cpp include/ingredientui.h \
   /opt/homebrew/include/wx-3.3/wx/wx.h \
   /opt/homebrew/include/wx-3.3/wx/defs.h \
   /opt/homebrew/include/wx-3.3/wx/platform.h \
@@ -236,4 +236,4 @@ src/ingredientui.o: \
   /opt/homebrew/include/wx-3.3/wx/imaglist.h \
   /opt/homebrew/include/wx-3.3/wx/generic/imaglist.h \
   /opt/homebrew/include/wx-3.3/wx/generic/listctrl.h \
-  include/ingredient.hpp
+  include/ingredient.h

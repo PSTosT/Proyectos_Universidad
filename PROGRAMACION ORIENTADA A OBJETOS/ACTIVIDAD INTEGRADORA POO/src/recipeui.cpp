@@ -1,4 +1,4 @@
-#include "recipeui.hpp"
+#include "recipeui.h"
 
 using namespace std;
 
@@ -452,11 +452,25 @@ void RecipeUI::onAddRecipe(wxCommandEvent&) {
         return;
     }
 
+    for (size_t i = 0; i < this->recipeListRef.size(); i++) {
+        if (this->recipeListRef[i].getName() == rName) {
+            wxMessageBox("Ya existe una receta registrada con ese nombre.",
+                         "Receta duplicada", wxOK | wxICON_WARNING, this);
+            return;
+        }
+    }
+
     int prepMinutes = 0;
     try {
         prepMinutes = stoi(timeStr);
     } catch (...) {
         wxMessageBox("El tiempo de preparacion debe ser un numero en minutos.",
+                     "Error en tiempo", wxOK | wxICON_ERROR, this);
+        return;
+    }
+
+    if (prepMinutes <= 0) {
+        wxMessageBox("El tiempo de preparacion debe ser mayor a 0 minutos.",
                      "Error en tiempo", wxOK | wxICON_ERROR, this);
         return;
     }
@@ -745,7 +759,7 @@ bool RecipeUI::saveToFile(const std::string& filename) {
     return true;
 }
 
-// ==================== Eventos de la Pestaña de Chefs ====================
+//* Eventos de la pestana de Chefs
 
 void RecipeUI::onSelectChef(wxListEvent& event) {
     selectedChefPos = event.GetIndex();

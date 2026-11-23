@@ -3,7 +3,6 @@
 #include <exception>
 #include <string>
 #include <functional>
-#include <string>
 #include <sstream>
 //*Definicion
 
@@ -133,7 +132,7 @@ void SList<T>::Node::setData(const T& e){
 }
 
 template<class T>
-SList<T>::Position SList<T>::Node::getNext(){
+typename SList<T>::Position SList<T>::Node::getNext(){
     return this->next;
 }
 
@@ -159,7 +158,7 @@ bool SList<T>::isValidPos(const Position& p) const{
 
 template<class T>
 void SList<T>::copyAll(const SList<T>& other){
-    Position aux(other.anchor), lastInserted(nullptr), newNode;
+    Position aux(other.anchor), lastInserted(nullptr);
 
     while(aux != nullptr){
         lastInserted = this->insNode(lastInserted, aux->getData());
@@ -169,7 +168,7 @@ void SList<T>::copyAll(const SList<T>& other){
 }
 
 template<class T>
-const SList<T>::Position SList<T>::insNode (const Position& p, const T& e){
+const typename SList<T>::Position SList<T>::insNode (const Position& p, const T& e){
     Position newNode;
 
     try{

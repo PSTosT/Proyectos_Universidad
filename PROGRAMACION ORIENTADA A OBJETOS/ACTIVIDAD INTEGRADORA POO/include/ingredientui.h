@@ -6,7 +6,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
-#include "ingredient.hpp"
+#include "ingredient.h"
 
 class IngredientUI : public wxDialog {
 private:

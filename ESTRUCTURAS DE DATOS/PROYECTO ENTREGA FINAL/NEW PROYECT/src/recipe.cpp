@@ -2,7 +2,7 @@
 using namespace std;
 
 
-Recipe::Recipe(){ }
+Recipe::Recipe() : prepTime(0) { }
 
 Recipe::Recipe(const Recipe& other) : name(other.name), authorName(other.authorName), prepTime(other.prepTime), procedure(other.procedure), category(other.category), ingredientList(other.ingredientList){ }
  
@@ -53,29 +53,40 @@ void Recipe::setCategory(const std::string& c){
     this->category = c;
 }
 
+string Recipe::fitText(const string& text, const int& width) const {
+    int length = text.length();
+
+    if (length <= width) {
+        return text;
+    }
+    if (width <= 3) {
+        return text.substr(0, width);
+    }
+    return text.substr(0, width - 3) + "...";
+}
+
 std::string Recipe::toString(const bool s){
     stringstream ss;
 
-    ss << " | " << left << setw(wRecipeName) << this->name << " | " << 
-    left << setw(wAuthorName) << this->authorName.toString() << " | "
-    << left << setw(wPrepTime) << to_string(this->prepTime) << " | " 
-    << left << setw(wCategory) << this->category << " | "
-    << endl; 
+    ss << " | " << left << setw(wRecipeName) << this->fitText(this->name, wRecipeName) << " | "
+       << left << setw(wAuthorName) << this->fitText(this->authorName.toString(), wAuthorName) << " | "
+       << left << setw(wPrepTime) << to_string(this->prepTime) << " | "
+       << left << setw(wCategory) << this->fitText(this->category, wCategory) << " | ";
 
     if(s){
-        ss << endl;
-        ss << " | " << left << setw(wIngredientName) << "INGREDIENTE";
-        ss << " | " << left << setw(wQuantity) << "CANTIDAD";
-        ss << " | " << left << setw(wUnit) << "UNIDAD";
-        ss << " | " << endl;
-
-        ss << "\n";
-        ss << this->ingredientList.toString();
-        ss << "\n";
+        const int ingTableWidth = wIngredientName + wQuantity + wUnit + 10;
+        ss << "\n" << " Procedimiento: " << this->procedure << "\n\n";
+        ss << " | " << left << setw(wIngredientName) << "INGREDIENTE"
+           << " | " << left << setw(wQuantity) << "CANTIDAD"
+           << " | " << left << setw(wUnit) << "UNIDAD" << " | \n";
+        ss << " " << string(ingTableWidth, '-') << "\n";
+        if(this->ingredientList.isEmpty()){
+            ss << " (Sin ingredientes)\n";
+        } else {
+            ss << this->ingredientList.toString();
+        }
     }
-    ss <<"Procedimiento: " << this->procedure << endl;
     return ss.str();
-    
 }
 
 Recipe& Recipe::operator=(const Recipe& other){
@@ -160,7 +171,7 @@ void Recipe::deserialize(const string& str, const char& delim){
    getline(mySStream, myStr, delim);
    this->authorName.deserialize(myStr,',');
    getline(mySStream, myStr, delim);
-   this->prepTime =stof(myStr);
+   this->prepTime = stoi(myStr);
    getline(mySStream,this->procedure, delim);
    getline(mySStream,this->category, delim);
    getline(mySStream, myStr);

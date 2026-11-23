@@ -2,7 +2,6 @@
 #define __RECIPEUI_H__
 
 #include "recipe.hpp"
-#include "list"
 #include "ingredient.hpp"
 #include "ingredientui.hpp"
 #include "name.hpp"

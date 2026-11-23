@@ -1,4 +1,4 @@
-#include "name.hpp"
+#include "name.h"
 using namespace std;
 
 Name::Name() : first(""), last("") { }

@@ -81,9 +81,9 @@ private:
     unsigned getHeight(const BTree<T>::Position&);
     BTree<T>::Position& find(const BTree<T>::Position&, const T&);
 
-    void parsePreorder(const BTree<T>::Position&);
-    void parseInorder(const BTree<T>::Position&);
-    void parsePostorder(const BTree<T>::Position&);
+    std::string toStringParsePreorder(const BTree<T>::Position&);
+    std::string toStringParseInorder(const BTree<T>::Position&);
+    std::string toStringParsePostorder(const BTree<T>::Position&);
 
 public:
     BTree();
@@ -114,11 +114,9 @@ public:
 
     T& retrieve(const BTree<T>::Position&);
 
-    std::string toString();
-
-    void parsePreorder();
-    void parseInorder();
-    void parsePostorder();
+    std::string toStringParsePreorder();
+    std::string toStringParseInorder();
+    std::string toStringParsePostorder();
 
 };
 
@@ -189,7 +187,22 @@ void BTree<T>::Node::setRight(BTree<T>::Position& p) {
 
 //Implementacion del arbol binario
 
-//Hacer el copyAll
+template<class T>
+void BTree<T>::copyAll(const BTree<T>::Position& rA, BTree<T>::Position& rB){
+    if (rA == nullptr) {
+            return;
+        }
+        
+        try {
+            rB = new Node(rA->getData());
+        } catch (const std::bad_alloc& ex) {
+            throw Exception("Memoria no disponible, copyAll");
+        }
+
+        this->copyAll(rA->getLeft(), rB->getLeft());
+        this->copyAll(rA->getRight(), rB->getRight());
+}
+
 template<class T>
 BTree<T>::BTree(){
 
@@ -208,7 +221,7 @@ void BTree<T>::add(BTree<T>::Position& r, const T& e){
         return;
     }
 
-    this->add(e < r->getData() ? r->getLeft() : r->getRight(), e)
+    this->add(e < r->getData() ? r->getLeft() : r->getRight(), e);
 
     //Aqui regresa de la recursividad
 }
@@ -227,7 +240,7 @@ void BTree<T>::del(BTree<T>::Position& r, const T& e){
             return;
         }
 
-        if(r->getLeft() != nullptr and r->getRight != nullptr ){ //Cuando tiene dos hijos
+        if(r->getLeft() != nullptr and r->getRight() != nullptr ){ //Cuando tiene dos hijos
             r->setData(this->getHighest(r->getLeft())->getData());
 
             this->del(r->getLeft(), r->getData());
@@ -241,23 +254,27 @@ void BTree<T>::del(BTree<T>::Position& r, const T& e){
 
     r = r->getLeft() == nullptr ? r->getRight() : r->getLeft();
 
+    delete aux;
+    return;
+
     }
 
     this->del(e < r->getData() ? r->getLeft() : r->getRight(), e);
 
+    
     //Sale de la recursividad
     
 }
 
 template<class T>
 typename BTree<T>::Position& BTree<T>::getLowest(const Position& r){
-    return (r == nullptr or r->getLeft() != nullptr) ? r : this->getLowest(r->getLeft());
+    return (r == nullptr or r->getLeft() == nullptr) ? r : this->getLowest(r->getLeft());
 
 }
 
 template<class T>
 typename BTree<T>::Position& BTree<T>::getHighest(const Position& r){
-    return (r == nullptr or r->getRight() != nullptr) ? r : this->getHighest(r->getRight());
+    return (r == nullptr or r->getRight() == nullptr) ? r : this->getHighest(r->getRight());
 
 }
 
@@ -279,61 +296,78 @@ typename BTree<T>::Position& BTree<T>::find(const BTree<T>::Position& r, const T
         return r;
     }
 
-    return this->find(e < r->getData() ? r->getLeft() : r->getRight(), e)
+    return this->find(e < r->getData() ? r->getLeft() : r->getRight(), e);
 
 }
 
 template<class T>
 void BTree<T>::delAll(Position& r){
-    //Pendiente
-}
-template<class T>
-void BTree<T>::parsePreorder(){
-    this->parsePreorder(this->root);
-}
-
-template<class T>
-void BTree<T>::parsePreorder(const BTree<T>::Position& r){
-    if(r == nullptr){
+    if (r == nullptr) {
         return;
     }
+   
+    this->delAll(r->getLeft());
+    this->delAll(r->getRight());
 
-    std::cout << r->getData().toString() << ", ";
-    this->parsePreorder(r->getLeft());
-    this->parsePreorder(r->getRight());
-}
-
-template<class T>
-void BTree<T>::parseInorder(){
-    this->parseInorder(this->root);
-}
-
-template<class T>
-void BTree<T>::parseInorder(const BTree<T>::Position&){
-    if(r==nullptr){
-        return;
-    }
-
-    this->parseInorder(r->getLeft());
-    std::cout << r->getData().toString() << ", ";
-    this->parseInorder(r->getRight());
+    delete r;
     
+    r = nullptr;
+}
+template<class T>
+std::string BTree<T>::toStringParsePreorder(){
+    return this->toStringParsePreorder(this->root);
 }
 
 template<class T>
-void BTree<T>::parsePostorder(){
-    this->parsePostorder(this->root);
-}
-
-template<class T>
-void BTree<T>::parsePostorder(const BTree<T>::Position&){
+std::string BTree<T>::toStringParsePreorder(const BTree<T>::Position& r){
     if(r == nullptr){
-        return;
+        return "";
     }
 
-    this->parsePostorder(r->getLeft());
-    this->parsePostorder(r->getRight());
-    std::cout << r->getData().toString() << ", ";
+    std::string result = std::to_string(r->getData()) + ", "; 
+    
+    result += this->toStringParsePreorder(r->getLeft());
+    result += this->toStringParsePreorder(r->getRight());
+    
+    return result;
+}
+
+template<class T>
+std::string BTree<T>::toStringParseInorder(){
+    return this->toStringParseInorder(this->root);
+}
+
+template<class T>
+std::string BTree<T>::toStringParseInorder(const BTree<T>::Position& r){
+    if(r == nullptr){
+        return "";
+    }
+    
+    std::string result = this->toStringParseInorder(r->getLeft());
+    
+    result += std::to_string(r->getData()) + ", ";
+    result += this->toStringParseInorder(r->getRight());
+    
+    return result;
+}
+
+template<class T>
+std::string BTree<T>::toStringParsePostorder(){
+    return this->toStringParsePostorder(this->root);
+}
+
+template<class T>
+std::string BTree<T>::toStringParsePostorder(const BTree<T>::Position& r){
+    if(r == nullptr){
+        return "";
+    }
+    
+    std::string result = this->toStringParsePostorder(r->getLeft());
+    
+    result += this->toStringParsePostorder(r->getRight());
+    result += std::to_string(r->getData()) + ", ";
+    
+    return result;
 }
 
 //parte publica
@@ -365,21 +399,21 @@ void BTree<T>::del(const T& e){
 
 template<class T>
 void BTree<T>::delAll(){
-    thos->delAll(this->root);
+    this->delAll(this->root);
 }
 
 template<class T>
-bool BTree<T>::isLeaf(const BTree<T>::Position&) const{
+bool BTree<T>::isLeaf(const BTree<T>::Position& r) const{
     return r->getLeft() == r->getRight();
 }
 
 template<class T>
-typename BTree<T>::Position& getLowest(){
+typename BTree<T>::Position& BTree<T>::getLowest(){
     return this->getLowest(this->root);
 }
 
 template<class T>
-typename BTree<T>::Position& getHighest(){
+typename BTree<T>::Position& BTree<T>::getHighest(){
     return this->getHighest(this->root);
 }
 
@@ -389,7 +423,7 @@ unsigned BTree<T>::getHeight(){
 }
 
 template<class T>
-BTree<T>& BTree<T>::operator = (const BTree<T>&){
+BTree<T>& BTree<T>::operator = (const BTree<T>& other){
     this->delAll();
 
     this->copyAll(other.root, this->root);
@@ -399,16 +433,15 @@ BTree<T>& BTree<T>::operator = (const BTree<T>&){
 
 template<class T>
 typename BTree<T>::Position& BTree<T>::find(const T& e){
-    return this->find(this->root);
+    return this->find(this->root, e);
 }
 
 template<class T>
-T& BTree<T>::retrieve(const BTree<T>::Position&){
-    
-}
-
-std::string toString(){
-    //Pendiente
+T& BTree<T>::retrieve(const BTree<T>::Position& r){
+    if (r == nullptr) {
+        throw Exception("Posicion invalida, retrieve");
+    }
+    return r->getData();
 }
 
 #endif // __BTREE_H__

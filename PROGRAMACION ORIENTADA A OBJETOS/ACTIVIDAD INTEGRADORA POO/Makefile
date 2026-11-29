@@ -6,16 +6,11 @@
 # define the Cpp compiler to use
 CXX = g++
 
-# locate wx-config (supports Homebrew on Apple Silicon / Intel and standard PATH)
-WX_CONFIG := $(shell command -v wx-config 2>/dev/null || command -v /opt/homebrew/bin/wx-config 2>/dev/null || command -v /usr/local/bin/wx-config 2>/dev/null)
-WX_CXXFLAGS := $(shell $(WX_CONFIG) --cxxflags)
-WX_LIBS := $(shell $(WX_CONFIG) --libs)
-
 # define any compile-time flags
-CXXFLAGS	:= -std=c++17 -Wall -Wextra -g $(WX_CXXFLAGS)
+CXXFLAGS	:= -std=c++17 -Wall -Wextra -g
 
 # define library paths in addition to /usr/lib
-LFLAGS = $(WX_LIBS)
+LFLAGS =
 
 # define output directory
 OUTPUT	:= output
@@ -41,7 +36,7 @@ else
 MAIN	:= main
 SOURCEDIRS	:= $(shell find $(SRC) -type d)
 INCLUDEDIRS	:= $(shell find $(INCLUDE) -type d)
-LIBDIRS		:= $(shell find $(LIB) -type d 2>/dev/null)
+LIBDIRS		:= $(shell find $(LIB) -type d)
 FIXPATH = $1
 RM = rm -f
 MD	:= mkdir -p

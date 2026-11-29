@@ -1,16 +1,19 @@
 #include "ingredient.h"
 using namespace std;
 
-// Constructores
+//Constructores
 Ingredient::Ingredient() : name(""), quantity(0.0f), unit("") { }
 
 Ingredient::Ingredient(const std::string& n, const float& q, const std::string& u)
     : name(n), quantity(q), unit(u) { }
 
-Ingredient::Ingredient(const Ingredient& other)
-    : name(other.name), quantity(other.quantity), unit(other.unit) { }
+Ingredient::Ingredient(const Ingredient& other) {
+    this->name = other.name;
+    this->quantity = other.quantity;
+    this->unit = other.unit;
+}
 
-// Getters
+//Getters
 string Ingredient::getName() const {
     return this->name;
 }
@@ -23,7 +26,7 @@ string Ingredient::getUnit() const {
     return this->unit;
 }
 
-// Setters
+//Setters
 void Ingredient::setName(const string& n) {
     this->name = n;
 }
@@ -36,18 +39,29 @@ void Ingredient::setUnit(const string& u) {
     this->unit = u;
 }
 
+string Ingredient::fitText(const string& text, const int& width) const {
+    int length = static_cast<int>(text.length());
+
+    if (length <= width) {
+        return text;
+    }
+    if (width <= 3) {
+        return text.substr(0, width);
+    }
+    return text.substr(0, width - 3) + "...";
+}
+
 string Ingredient::toString() const {
     stringstream ss;
 
-    ss << " | " << left << setw(wIngredientName) << this->name << " | "
-       << left << setw(wQuantity) << to_string(this->quantity) << " | "
-       << left << setw(wUnit) << this->unit << " | "
-       << endl;
+    ss << " | " << left << setw(wIngredientName) << this->fitText(this->name, wIngredientName) << " | "
+       << left << setw(wQuantity) << fixed << setprecision(2) << this->quantity << " | "
+       << left << setw(wUnit) << this->fitText(this->unit, wUnit) << " | ";
 
     return ss.str();
 }
 
-// Sobrecarga de operador de asignacion
+//Sobrecarga de operador de asignacion
 Ingredient& Ingredient::operator=(const Ingredient& other) {
     this->name = other.name;
     this->quantity = other.quantity;
@@ -56,7 +70,7 @@ Ingredient& Ingredient::operator=(const Ingredient& other) {
     return *this;
 }
 
-// Operadores
+//Operadores
 bool Ingredient::operator==(const Ingredient& other) const {
     return this->name == other.name;
 }
@@ -81,7 +95,7 @@ bool Ingredient::operator>=(const Ingredient& other) const {
     return this->name >= other.name;
 }
 
-// Comparaciones
+//Comparaciones
 int Ingredient::compare(const Ingredient& other) const {
     return this->name.compare(other.name);
 }
@@ -135,7 +149,7 @@ void Ingredient::deserialize(const std::string& str, const char& delim) {
     getline(mySStream, this->unit, delim);
 }
 
-// Sobrecarga de operadores de flujo
+//Sobrecarga de operadores de flujo
 istream& operator>>(istream& is, Ingredient& i) {
     string myStr;
 

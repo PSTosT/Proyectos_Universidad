@@ -1,20 +1,14 @@
-#include <wx/wx.h>
 #include <vector>
 #include "recipe.h"
 #include "recipeui.h"
 
 using namespace std;
 
-class RecetarioApp : public wxApp {
-private:
-    std::vector<Recipe> miListaDeRecetas;
+int main(void) {
+    vector<Recipe> miListaDeRecetas;
 
-public:
-    virtual bool OnInit() override {
-        RecipeUI* ui = new RecipeUI(miListaDeRecetas);
-        ui->Show(true);
-        return true;
-    }
-};
+    RecipeUI ui(miListaDeRecetas);
+    ui.manageRecipes();
 
-wxIMPLEMENT_APP(RecetarioApp);
+    return 0;
+}

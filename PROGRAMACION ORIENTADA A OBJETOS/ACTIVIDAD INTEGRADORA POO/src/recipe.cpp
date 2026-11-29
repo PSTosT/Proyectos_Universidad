@@ -62,13 +62,8 @@ void Recipe::setCategory(const std::string& c) {
     this->category = c;
 }
 
-void Recipe::asignarChefAutor(const Chef& chef) {
-    this->authorName = chef.getNombre();
-}
-
 void Recipe::addIngredient(const Ingredient& ing) {
     this->ingredientList.push_back(ing);
-    // Mantiene los ingredientes ordenados por nombre como en el proyecto original
     std::sort(this->ingredientList.begin(), this->ingredientList.end());
 }
 
@@ -80,28 +75,41 @@ bool Recipe::removeIngredientByIndex(int index) {
     return true;
 }
 
+string Recipe::fitText(const string& text, const int& width) const {
+    int length = static_cast<int>(text.length());
+
+    if (length <= width) {
+        return text;
+    }
+    if (width <= 3) {
+        return text.substr(0, width);
+    }
+    return text.substr(0, width - 3) + "...";
+}
+
 std::string Recipe::toString(const bool s) const {
     stringstream ss;
 
-    ss << " | " << left << setw(wRecipeName) << this->name << " | "
-       << left << setw(wAuthorName) << this->authorName.toString() << " | "
+    ss << " | " << left << setw(wRecipeName) << this->fitText(this->name, wRecipeName) << " | "
+       << left << setw(wAuthorName) << this->fitText(this->authorName.toString(), wAuthorName) << " | "
        << left << setw(wPrepTime) << to_string(this->prepTime) << " | "
-       << left << setw(wCategory) << this->category << " | "
-       << endl;
+       << left << setw(wCategory) << this->fitText(this->category, wCategory) << " | ";
 
     if (s) {
-        ss << endl;
-        ss << " | " << left << setw(wIngredientName) << "INGREDIENTE";
-        ss << " | " << left << setw(wQuantity) << "CANTIDAD";
-        ss << " | " << left << setw(wUnit) << "UNIDAD";
-        ss << " | " << endl << "\n";
-
-        for (size_t i = 0; i < this->ingredientList.size(); i++) {
-            ss << this->ingredientList[i].toString();
+        const int ingTableWidth = wIngredientName + wQuantity + wUnit + 10;
+        ss << "\n" << " Procedimiento: " << this->procedure << "\n\n";
+        ss << " | " << left << setw(wIngredientName) << "INGREDIENTE"
+           << " | " << left << setw(wQuantity) << "CANTIDAD"
+           << " | " << left << setw(wUnit) << "UNIDAD" << " | \n";
+        ss << " " << string(ingTableWidth, '-') << "\n";
+        if (this->ingredientList.empty()) {
+            ss << " (Sin ingredientes)\n";
+        } else {
+            for (size_t i = 0; i < this->ingredientList.size(); i++) {
+                ss << this->ingredientList[i].toString() << "\n";
+            }
         }
-        ss << "\n";
     }
-    ss << "Procedimiento: " << this->procedure << endl;
     return ss.str();
 }
 

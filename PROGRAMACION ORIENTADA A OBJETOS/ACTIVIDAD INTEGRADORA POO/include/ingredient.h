@@ -13,51 +13,53 @@ inline const int wQuantity = 16;
 inline const int wUnit = 10;
 
 class Ingredient {
-private:
-    std::string name;
-    float quantity;
-    std::string unit;
+    private:
+        std::string name;
+        float quantity;
+        std::string unit;
 
-public:
-    // Constructores
-    Ingredient();
-    Ingredient(const std::string& n, const float& q, const std::string& u);
-    Ingredient(const Ingredient& other);
+        std::string fitText(const std::string&, const int&) const;
 
-    // Getters
-    std::string getName() const;
-    float getQuantity() const;
-    std::string getUnit() const;
+    public:
+        //Constructores...
+        Ingredient();
+        Ingredient(const std::string& n, const float& q, const std::string& u);
+        Ingredient(const Ingredient&);
 
-    // Setters
-    void setName(const std::string&);
-    void setQuantity(const float&);
-    void setUnit(const std::string&);
+        //Getters
+        std::string getName() const;
+        float getQuantity() const;
+        std::string getUnit() const;
 
-    // To string
-    std::string toString() const;
+        //Setters
+        void setName(const std::string&);
+        void setQuantity(const float&);
+        void setUnit(const std::string&);
 
-    // Sobrecarga de operadores
-    Ingredient& operator=(const Ingredient&);
-    bool operator==(const Ingredient&) const;
-    bool operator!=(const Ingredient&) const;
-    bool operator<=(const Ingredient&) const;
-    bool operator<(const Ingredient&) const;
-    bool operator>(const Ingredient&) const;
-    bool operator>=(const Ingredient&) const;
+        //To string...
+        std::string toString() const;
 
-    int compare(const Ingredient&) const;
-    static int compare(const Ingredient&, const Ingredient&);
-    static int compareByName(const Ingredient&, const Ingredient&);
-    static int compareByQuantity(const Ingredient&, const Ingredient&);
-    static int compareByUnit(const Ingredient&, const Ingredient&);
+        //Sobrecarga de operadores
+        Ingredient& operator=(const Ingredient&);
+        bool operator==(const Ingredient&) const;
+        bool operator!=(const Ingredient&) const;
+        bool operator<=(const Ingredient&) const;
+        bool operator<(const Ingredient&) const;
+        bool operator>(const Ingredient&) const;
+        bool operator>=(const Ingredient&) const;
 
-    // Sobrecarga de operadores de flujo
-    friend std::ostream& operator<<(std::ostream&, const Ingredient&);
-    friend std::istream& operator>>(std::istream&, Ingredient&);
+        int compare(const Ingredient&) const;
+        static int compare(const Ingredient&, const Ingredient&);
+        static int compareByName(const Ingredient&, const Ingredient&);
+        static int compareByQuantity(const Ingredient&, const Ingredient&);
+        static int compareByUnit(const Ingredient&, const Ingredient&);
 
-    std::string serialize(const char& delim = '*') const;
-    void deserialize(const std::string&, const char& delim = '*');
+        //Sobrecarga de operadores de flujo
+        friend std::ostream& operator<<(std::ostream&, const Ingredient&);
+        friend std::istream& operator>>(std::istream&, Ingredient&);
+
+        std::string serialize(const char& delim = '*') const;
+        void deserialize(const std::string&, const char& delim = '*');
 };
 
 #endif // __INGREDIENT_H__
